@@ -1,0 +1,122 @@
+import tkinter as tk
+import random
+
+# Початкові параметри
+hunger = 50
+energy = 50
+happiness = 50
+cleanliness = 50
+day = 1
+
+
+# Оновлення статусу
+def update_status():
+    status_label.config(
+        text=f"День: {day}\n\n"
+             f"Голод: {hunger}\n"
+             f"Енергія: {energy}\n"
+             f"Щастя: {happiness}\n"
+             f"Настрій/Чистота: {cleanliness}"
+    )
+
+
+def next_day():
+    global day, hunger, energy, cleanliness
+    day += 1
+    hunger += 5
+    energy -= 5
+    cleanliness -= 5
+    random_event()
+
+
+def limit_stats():
+    global hunger, energy, happiness, cleanliness
+
+    hunger = max(0, min(100, hunger))
+    energy = max(0, min(100, energy))
+    happiness = max(0, min(100, happiness))
+    cleanliness = max(0, min(100, cleanliness))
+
+    if hunger >= 100 or energy <= 0 or cleanliness <= 0:
+        status_label.config(
+            text=f"Гра закінчена 😿\n"
+                 f"Ти протримався {day} днів!"
+        )
+        disable_buttons()
+
+
+def random_event():
+    global hunger
+    if random.randint(1, 4) == 2:
+        hunger += 5
+
+
+def feed():
+    global hunger, happiness
+    hunger -= 20
+    happiness += 5
+    next_day()
+    limit_stats()
+    update_status()
+
+
+def play():
+    global energy, happiness, hunger
+    energy -= 15
+    happiness += 15
+    hunger += 10
+    next_day()
+    limit_stats()
+    update_status()
+
+
+def sleep():
+    global energy
+    energy += 25
+    next_day()
+    limit_stats()
+    update_status()
+
+
+def walk():
+    global happiness, energy, cleanliness
+    happiness += 20
+    energy -= 10
+    cleanliness += 15
+    next_day()
+    limit_stats()
+    update_status()
+
+
+def disable_buttons():
+    feed_button.config(state="disabled")
+    play_button.config(state="disabled")
+    sleep_button.config(state="disabled")
+    walk_button.config(state="disabled")
+
+
+# Вікно
+root = tk.Tk()
+root.title("Симулятор кота 🐱 PRO")
+root.geometry("350x400")
+
+title = tk.Label(root, text="🐾 Мій Кіт 🐾", font=("Arial", 16))
+title.pack(pady=10)
+
+status_label = tk.Label(root, text="", font=("Arial", 12))
+status_label.pack(pady=10)
+
+feed_button = tk.Button(root, text="Погодувати 🐟", command=feed)
+feed_button.pack(pady=5)
+
+play_button = tk.Button(root, text="Пограти 🧶", command=play)
+play_button.pack(pady=5)
+
+sleep_button = tk.Button(root, text="Спати 😴", command=sleep)
+sleep_button.pack(pady=5)
+
+walk_button = tk.Button(root, text="Вигуляти 🐾", command=walk)
+walk_button.pack(pady=5)
+
+update_status()
+root.mainloop()
